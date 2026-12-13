@@ -620,27 +620,27 @@ function startWorkout(w, tlIn) {
   E.playing = true;
   if (p && p.catch) p.catch(() => { E.mode = "clock"; E.clockStart = performance.now(); E.playing = true; });
   showRun(true);
-  setupMediaSession();
+  setupMediaSession(); updPos();
   keepAwake(true);
   loop();
 }
 function pause() {
   if (!E.tl || E.done) return;
   if (E.mode === "media") audio.pause(); else E.clockAt = curTime();
-  E.playing = false; paintPP();
+  E.playing = false; paintPP(); updPos();
 }
 function resume() {
   if (!E.tl || E.done) return;
   if (E.mode === "media") { const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
   else E.clockStart = performance.now() - E.clockAt * 1000;
-  E.playing = true; paintPP(); keepAwake(true); loop();
+  E.playing = true; paintPP(); keepAwake(true); loop(); updPos();
 }
 function seek(t) {
   if (!E.tl) return;
   t = Math.max(0, Math.min(E.tl.total, t));
   if (E.mode === "media") audio.currentTime = t;
   else { E.clockAt = t; E.clockStart = performance.now() - t * 1000; }
-  E.lastT = t; paint(true);
+  E.lastT = t; paint(true); updPos();
 }
 function segAt(t) {
   const s = E.tl.segs;
@@ -667,6 +667,7 @@ function loop() {
       E.lastT = t;
     }
     if (t >= E.tl.total - 0.02) { finish(); return; }
+    if (Math.abs(t - (E.posAt || 0)) > 2) { E.posAt = t; updPos(); } // keep the lock-screen bar in sync
     paint(false);
     E.raf = requestAnimationFrame(step);
   };
@@ -676,6 +677,7 @@ function finish() {
   E.done = true; E.playing = false;
   if (E.mode === "clock" && S.settings.sounds.finish !== "none") playPreview(S.settings.sounds.finish);
   keepAwake(false);
+  updPos();
   $("run").dataset.kind = E.w.cron ? "crondone" : "done";
   $("run-live").hidden = true; $("run-done").hidden = false;
   $("d-title").textContent = E.w.cron ? "Tempo esgotado" : "Treino concluído";
@@ -683,6 +685,7 @@ function finish() {
   setMeta("Treino concluído");
 }
 audio.addEventListener("pause", () => { if (E.mode === "media" && E.tl && !E.done && E.playing && !audio.ended) { E.playing = false; paintPP(); } });
+audio.addEventListener("loadedmetadata", updPos);
 audio.addEventListener("play", () => { if (E.mode === "media" && E.tl && !E.done) { E.playing = true; paintPP(); loop(); } });
 audio.addEventListener("ended", () => { if (E.tl && !E.done) finish(); });
 
@@ -706,8 +709,17 @@ document.addEventListener("visibilitychange", () => {
 function setupMediaSession() {
   if (!("mediaSession" in navigator)) return;
   const ms = navigator.mediaSession;
-  const h = { play: resume, pause: pause, previoustrack: prevSeg, nexttrack: nextSeg };
+  const h = { play: resume, pause: pause, previoustrack: E.w && E.w.cron ? () => seek(0) : prevSeg, nexttrack: E.w && E.w.cron ? null : nextSeg, seekto: (d) => seek(d.seekTime) };
   for (const k in h) { try { ms.setActionHandler(k, h[k]); } catch (e) {} }
+}
+/* lock screen: progress bar with time left (Sebba, 13 Dec) */
+function updPos() {
+  try {
+    if (!("mediaSession" in navigator)) return;
+    const ms = navigator.mediaSession;
+    ms.playbackState = E.tl && !E.done ? (E.playing ? "playing" : "paused") : "none";
+    if (ms.setPositionState && E.tl && !E.done) ms.setPositionState({ duration: E.tl.total, position: Math.min(E.tl.total, Math.max(0, curTime())), playbackRate: 1 });
+  } catch (e) {}
 }
 function setMeta(title) {
   try { if ("MediaMetadata" in window) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: E.w && E.w.name ? E.w.name : "Timer", album: "Timer for Workout" }); } catch (e) {}
