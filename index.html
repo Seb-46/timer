@@ -250,11 +250,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sheet-row .btn{flex:1}
 
 /* running */
-#run{position:fixed;top:0;left:0;right:0;height:100lvh;z-index:30;background:var(--ph-prepare);transition:background-color .35s;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));overflow:hidden;user-select:none;-webkit-user-select:none}
+#run{position:fixed;inset:0;z-index:30;background:var(--ph-prepare);transition:background-color .35s;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));overflow:hidden;user-select:none;-webkit-user-select:none}
 #run[data-kind="work"]{background:var(--ph-work)}
 #run[data-kind="rest"]{background:var(--ph-rest)}
 #run[data-kind="setrest"]{background:var(--ph-setrest)}
 #run[data-kind="done"]{background:var(--ph-done)}
+/* iOS standalone can leave a strip below the fixed run screen: paint the page behind it in the phase color */
+html:has(#run:not([hidden])),html:has(#run:not([hidden])) body{background:var(--ph-prepare)}
+html:has(#run[data-kind="work"]:not([hidden])),html:has(#run[data-kind="work"]:not([hidden])) body{background:var(--ph-work)}
+html:has(#run[data-kind="rest"]:not([hidden])),html:has(#run[data-kind="rest"]:not([hidden])) body{background:var(--ph-rest)}
+html:has(#run[data-kind="setrest"]:not([hidden])),html:has(#run[data-kind="setrest"]:not([hidden])) body{background:var(--ph-setrest)}
+html:has(#run[data-kind="done"]:not([hidden])),html:has(#run[data-kind="done"]:not([hidden])) body{background:var(--ph-done)}
 .run-inner{max-width:560px;width:100%;margin:0 auto;display:flex;flex-direction:column;flex:1;min-height:0}
 .prog{height:6px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden;margin:14px 4px 10px}
 .prog i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
