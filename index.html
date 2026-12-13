@@ -250,7 +250,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sheet-row .btn{flex:1}
 
 /* running */
-#run{position:fixed;inset:0;z-index:30;background:var(--ph-prepare);transition:background-color .35s;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));overflow:hidden;user-select:none;-webkit-user-select:none}
+#run{position:fixed;inset:0;z-index:30;background:var(--ph-prepare);transition:background-color .35s;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));overflow:hidden;user-select:none;-webkit-user-select:none}
 #run[data-kind="work"]{background:var(--ph-work)}
 #run[data-kind="rest"]{background:var(--ph-rest)}
 #run[data-kind="setrest"]{background:var(--ph-setrest)}
@@ -271,8 +271,8 @@ html:has(#run[data-kind="done"]:not([hidden])),html:has(#run[data-kind="done"]:n
 .remain{position:absolute;left:0;right:0;pointer-events:none;white-space:nowrap;text-align:center;font-size:24px;font-weight:400;font-variant-numeric:tabular-nums;color:#fff}
 .phase{text-align:center;color:#fff;font-size:28px;font-weight:500;margin-top:auto}
 .phase-name{text-align:center;color:rgba(255,255,255,.8);font-size:18px;min-height:22px;margin-top:2px;overflow-wrap:anywhere}
-.big{flex:none;margin-top:6vh;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:300;font-variant-numeric:tabular-nums;line-height:1;font-size:min(64vw,38vh);letter-spacing:-.02em}
-.big[data-len="3"]{font-size:min(46vw,33vh)}
+.big{flex:none;margin-top:6vh;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:300;font-variant-numeric:tabular-nums;line-height:1;font-size:min(70vw,42vh);letter-spacing:-.02em}
+.big[data-len="3"]{font-size:min(50vw,36vh)}
 .big[data-len="4"]{font-size:min(31vw,26vh)}
 .big[data-len="5"]{font-size:min(25vw,24vh)}
 /* next intervals: thin cards with the phase icon in its color */
