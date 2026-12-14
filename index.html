@@ -135,9 +135,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #pane-list[hidden]{display:none}
 #pane-list{scroll-snap-type:y mandatory;scroll-padding-top:8px}
 #pane-list .card{scroll-snap-align:start}
-/* Ajustes: same fixed shell as home, so the header sits at the same height on iOS */
-#settings{height:100%;min-height:0;overflow:hidden}
-#settings-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -16px;padding:0 16px 32px}
+/* iOS standalone lays the page out full screen (header higher, footer lower, like Ajustes) only when the document can scroll: keep it 1px taller than the screen everywhere (Sebba, 14 Dec) */
+html{overscroll-behavior:none}
+body::after{content:"";display:block;height:1px}
 #pane-list .cards{padding-bottom:calc(var(--foot-h,90px) + 88px)}
 .seg{grid-template-columns:1fr 1fr 1fr}
 /* text only, as big as fits with room inside each pill (Sebba, 13 Dec) */
@@ -224,8 +224,8 @@ html:has(#run[data-kind="cron"]:not([hidden])),html:has(#run[data-kind="cron"]:n
 .btn-tonal{background:var(--tonal);color:var(--on-tonal)}
 .btn-text{color:var(--primary);height:48px;padding:0 12px}
 .btn-danger{background:var(--danger);color:var(--on-danger)}
-.btn-start{flex:1;height:64px;font-size:26px;letter-spacing:.3px}
-.btn-start .ms{font-size:48px}
+.btn-start{flex:1;height:64px;font-size:30px;letter-spacing:.3px;gap:6px}
+.btn-start .ms{font-size:58px;margin-left:-8px}
 .bottom{display:flex;gap:12px;align-items:center}
 .sq{width:64px;height:64px;border-radius:20px;background:var(--tonal);color:var(--on-tonal);display:grid;place-items:center;flex:none}
 .sq .ms{font-size:28px}
@@ -414,7 +414,7 @@ html:has(#run[data-kind="done"]:not([hidden])),html:has(#run[data-kind="done"]:n
     <button class="icon-btn" data-act="close-settings" aria-label="Voltar"><span class="ms">arrow_back</span></button>
     <h1>Ajustes</h1>
   </div>
-  <div id="settings-body"></div>
+  <div id="settings-body" style="padding-bottom:32px"></div>
 </div>
 
 <div id="run" hidden data-kind="prepare">
@@ -900,6 +900,10 @@ function editVal(btn) {
   btn.replaceWith(inp);
   inp.focus(); inp.select();
 }
+/* Treinos: when scrolling stops, settle so the top card is whole (backup for CSS snap on iOS) */
+{ const p = document.getElementById("pane-list"); let t = null;
+  const settle = () => { if (p.scrollTop + p.clientHeight >= p.scrollHeight - 2) return; const top = p.getBoundingClientRect().top + 8; const cs = [...p.querySelectorAll(".card")]; const c = cs.find((x) => x.getBoundingClientRect().bottom > top + 1); if (!c) return; const d = c.getBoundingClientRect().top - top; if (Math.abs(d) < 2) return; const h = c.getBoundingClientRect().height + 12; p.scrollBy({ top: d < 0 && -d > h / 2 ? d + h : d, behavior: "smooth" }); };
+  p.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(settle, 140); }, { passive: true }); }
 /* Timer home: the grey frame shows only while a stage is touched or typed in */
 const rowsOff = () => document.querySelectorAll("#quick-rows .row.on").forEach((x) => { if (!x.querySelector(".val-in")) x.classList.remove("on"); });
 document.addEventListener("pointerdown", (e) => { const r = e.target.closest("#quick-rows .row"); if (r) r.classList.add("on"); });
