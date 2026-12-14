@@ -900,6 +900,24 @@ function editVal(btn) {
   btn.replaceWith(inp);
   inp.focus(); inp.select();
 }
+/* iOS keeps two bugs after the keyboard opens (Sebba prints, 14 Dec):
+   1) focusing a number scrolls #home (overflow hidden) up, hiding the summary and cutting the first workout: keep it at 0;
+   2) the standalone viewport shrinks and shifts (header lower, footer higher) until re-measured: toggle the full-height screen after the keyboard closes. */
+{ const home = document.getElementById("home");
+  home.addEventListener("scroll", () => { if (home.scrollTop) home.scrollTop = 0; });
+  let maxH = window.innerHeight;
+  addEventListener("resize", () => { maxH = Math.max(maxH, window.innerHeight); });
+  const heal = () => {
+    if (home.scrollTop) home.scrollTop = 0;
+    if (window.scrollY) window.scrollTo(0, 0);
+    if (maxH - window.innerHeight <= 4) return;
+    const scr = [...document.querySelectorAll(".screen")].find((x) => !x.hidden); if (!scr) return;
+    const pl = document.getElementById("pane-list"), keep = pl.scrollTop;
+    scr.style.display = "none"; void scr.offsetHeight; scr.style.display = ""; pl.scrollTop = keep;
+  };
+  document.addEventListener("focusout", (e) => { if (e.target.tagName === "INPUT") { setTimeout(heal, 140); setTimeout(heal, 600); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(heal, 200); });
+}
 /* Treinos: when scrolling stops, settle so the top card is whole (backup for CSS snap on iOS) */
 { const p = document.getElementById("pane-list"); let t = null;
   const settle = () => { if (p.scrollTop + p.clientHeight >= p.scrollHeight - 2) return; const top = p.getBoundingClientRect().top + 8; const cs = [...p.querySelectorAll(".card")]; const c = cs.find((x) => x.getBoundingClientRect().bottom > top + 1); if (!c) return; const d = c.getBoundingClientRect().top - top; if (Math.abs(d) < 2) return; const h = c.getBoundingClientRect().height + 12; p.scrollBy({ top: d < 0 && -d > h / 2 ? d + h : d, behavior: "smooth" }); };
